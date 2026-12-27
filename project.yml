@@ -1,0 +1,37 @@
+name: Pika
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.4"
+targets:
+  Pika:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    dependencies:
+      - framework: Vendor/build-apple/llama.xcframework
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.pika
+        PRODUCT_NAME: Pika
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        ENABLE_BITCODE: "NO"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Pika
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSMicrophoneUsageDescription: Pika listens after you tap Talk.
+        NSSpeechRecognitionUsageDescription: Pika turns what you say into text.
+schemes:
+  Pika:
+    build:
+      targets:
+        Pika: all

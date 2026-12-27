@@ -1,0 +1,8 @@
+build/
+Vendor/
+Payload/
+*.xcodeproj
+*.ipa
+llama.zip
+build.log
+Info.plist
