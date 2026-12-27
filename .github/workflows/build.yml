@@ -1,0 +1,45 @@
+name: Build iPhone app
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the AI library
+        run: |
+          set -euo pipefail
+          curl -fsSL -o llama.zip https://github.com/ggml-org/llama.cpp/releases/download/b5046/llama-b5046-xcframework.zip
+          echo "c19be78b5f00d8d29a25da41042cb7afa094cbf6280a225abe614b03b20029ab  llama.zip" | shasum -a 256 -c -
+          mkdir -p Vendor && unzip -q llama.zip -d Vendor
+      - name: Make the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Pika.xcodeproj -scheme Pika -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tee build.log
+      - name: Make the IPA
+        run: |
+          set -euo pipefail
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Pika.app Payload/
+          test -d Payload/Pika.app/Frameworks/llama.framework
+          zip -qry Pika.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pika-ipa
+          path: Pika.ipa
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
